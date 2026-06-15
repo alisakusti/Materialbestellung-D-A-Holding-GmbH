@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заявка на материалы — D&A</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f4f0;color:#1a1a1a;font-size:15px;}
+.container{max-width:720px;margin:0 auto;padding:16px;}
+.sect{background:#fff;border:1px solid #e0ddd5;border-radius:12px;padding:16px;margin-bottom:14px;}
+.sect-title{font-size:13px;font-weight:500;color:#888;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+h1{font-size:20px;font-weight:500;margin-bottom:4px;}
+.header-sub{font-size:13px;color:#888;}
+
+/* form elements */
+select,input[type=text],input[type=number],textarea{
+  width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;
+  font-size:14px;font-family:inherit;background:#fff;color:#1a1a1a;
+  outline:none;transition:border-color .15s;
+}
+select:focus,input:focus,textarea:focus{border-color:#378ADD;}
+input[type=number]{width:64px;}
+button{
+  font-family:inherit;font-size:13px;padding:7px 14px;border:1px solid #ddd;
+  border-radius:8px;background:#fff;color:#1a1a1a;cursor:pointer;
+  transition:background .15s;
+}
+button:hover{background:#f4f4f0;}
+button:active{transform:scale(0.98);}
+
+/* category pills */
+.cat-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.cat-btn{
+  font-size:12px;padding:5px 12px;border-radius:20px;cursor:pointer;
+  border:1px solid #e0ddd5;background:#f4f4f0;color:#555;
+  transition:all .15s;font-weight:500;
+}
+.cat-btn:hover{border-color:#aaa;}
+.cat-btn.active{color:#fff;border-color:transparent;}
+
+/* search results */
+.result-row{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border:1px solid #eee;border-radius:8px;margin-bottom:5px;background:#fff;
+}
+.result-row:hover{border-color:#ddd;background:#fafaf8;}
+.art-code{font-size:11px;font-weight:500;color:#888;font-family:monospace;min-width:72px;}
+.name-ru{font-size:13px;color:#1a1a1a;}
+.name-de{font-size:11px;color:#999;font-family:monospace;margin-top:1px;}
+.cat-tag{font-size:10px;padding:2px 7px;border-radius:10px;white-space:nowrap;display:none;}
+
+/* cart */
+.cart-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  border:1px solid #eee;border-radius:8px;margin-bottom:5px;
+}
+.btn-remove{background:none;border:none;color:#bbb;font-size:18px;cursor:pointer;padding:0 2px;line-height:1;}
+.btn-remove:hover{color:#e24b4a;}
+.manual-tag{font-size:10px;padding:1px 6px;border-radius:10px;background:#f1efe8;color:#888;margin-left:4px;}
+
+/* add to cart btn */
+.btn-add{background:#185FA5;color:#fff;border-color:#185FA5;font-size:12px;padding:5px 10px;white-space:nowrap;}
+.btn-add:hover{background:#0c447c;}
+
+/* copy btn */
+.btn-copy{background:#1D9E75;color:#fff;border-color:#1D9E75;font-size:14px;padding:9px 20px;}
+.btn-copy:hover{background:#0F6E56;}
+.btn-clear{color:#e24b4a;font-size:14px;padding:9px 16px;}
+
+.empty-msg{font-size:13px;color:#aaa;text-align:center;padding:20px 0;}
+.count-badge{font-size:12px;background:#E6F1FB;color:#185FA5;padding:2px 9px;border-radius:10px;margin-left:6px;}
+.success-msg{font-size:12px;color:#1D9E75;margin-top:8px;display:none;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:500px){.grid2{grid-template-columns:1fr;}}
+
+.manual-grid{display:grid;grid-template-columns:1fr 70px auto;gap:8px;align-items:end;}
+@media(max-width:480px){.manual-grid{grid-template-columns:1fr;}.manual-grid input[type=number]{width:100%;}}
+
+.search-wrap{position:relative;margin-bottom:10px;}
+.search-wrap input{padding-left:36px;}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#aaa;font-size:16px;pointer-events:none;}
+
+.no-results{font-size:13px;color:#aaa;padding:10px 0;}
+.more-hint{font-size:12px;color:#aaa;padding:6px 0;}
+
+.header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.logo{font-size:22px;font-weight:500;color:#1a1a1a;}
+.date-lbl{font-size:12px;color:#aaa;}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="sect">
+    <div class="header-bar">
+      <div>
+        <div class="logo">🏗 Заявка на материалы</div>
+        <div class="date-lbl">Materialbestellung · D&amp;A Holding GmbH</div>
+      </div>
+      <div class="date-lbl" id="dateLabel"></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="sect-title">👤 Сотрудник / Mitarbeiter</div>
+        <select id="worker">
+          <option value="">— выбрать —</option>
+          <option>Volodimir</option>
+          <option>Micha I</option>
+          <option>Micha II</option>
+          <option>Micha III</option>
+          <option>Robin</option>
+        </select>
+      </div>
+      <div>
+        <div class="sect-title">📍 Объект / Baustelle</div>
+        <select id="address">
+          <option value="">— выбрать —</option>
+          <option>Voltastraße 92</option>
+          <option>Peter-Henlein-Straße 81</option>
+          <option>Martin-Albert-Straße 12</option>
+          <option>Else-Straße 22</option>
+          <option>Endterstraße 60</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-title">🔍 Поиск по каталогу</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Введите название по-русски, по-немецки или артикул..." oninput="doSearch(this.value)">
+    </div>
+    <div class="cat-grid" id="catBtns"></div>
+    <div id="searchResults"><div class="empty-msg">Начните вводить название или выберите категорию</div></div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-title">✏️ Добавить вручную (если нет в каталоге)</div>
+    <div class="manual-grid">
+      <input type="text" id="manualName" placeholder="Название товара / Bezeichnung">
+      <input type="number" id="manualQty" placeholder="Кол-во" min="1" value="1">
+      <button class="btn-add" onclick="addManual()">+ Добавить</button>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div style="display:flex;align-items:center;margin-bottom:12px;">
+      <span style="font-size:16px;font-weight:500;">🛒 Корзина заказа</span>
+      <span class="count-badge" id="cartCount">0 позиций</span>
+    </div>
+    <div id="cartItems"><div class="empty-msg">Корзина пуста — найдите товар и нажмите «В заказ»</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn-copy" onclick="copyOrder()">📋 Скопировать заказ</button>
+      <button class="btn-clear" onclick="clearCart()">🗑 Очистить</button>
+    </div>
+    <div class="success-msg" id="copyMsg">✅ Скопировано! Вставьте в WhatsApp или email поставщику.</div>
+  </div>
+
+</div>
+
+<script>
+document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+const catalog = [
+  {cat:"Штукатурка и клей",art:"13874415",ru:"Штукатурная смесь Rotband 30 кг",de:"ROTBAND HAFTPUTZGIPS 30kg"},
+  {cat:"Штукатурка и клей",art:"32321722",ru:"Финишная шпатлёвка Berliner Glätte 16,5 кг",de:"BERLINER GLÄTTE FINISH PASTÖS 16,5kg"},
+  {cat:"Штукатурка и клей",art:"13873894",ru:"Гипсовая шпатлёвка Uniflott 25 кг",de:"UNIFLOTT 25 kg"},
+  {cat:"Штукатурка и клей",art:"31585066",ru:"Финишная шпатлёвка Berliner Glätte 15 кг",de:"BERLINER GLÄTTE 15kg FINISH PASTÖS"},
+  {cat:"Штукатурка и клей",art:"13863055",ru:"Гипсовый клей Perlfix 25 кг",de:"PERLFIX ANSETZGIPS 25kg"},
+  {cat:"Штукатурка и клей",art:"20796723",ru:"Штукатурная смесь Rotband Pro лёгкая 30 кг",de:"ROTBAND PRO 30kg HAFTPUTZGIPS LEICHT"},
+  {cat:"Штукатурка и клей",art:"13878318",ru:"Бетонная стяжка 40 кг",de:"BETON-ESTRICH 40kg BLANKO"},
+  {cat:"Штукатурка и клей",art:"23803251",ru:"Выравнивающие скобы 3–12 мм шов 1,5 мм 500 шт",de:"500x LASCHEN 3-12mm FUGE 1,5mm"},
+  {cat:"Штукатурка и клей",art:"31585048",ru:"Шпатлёвка Berliner Glätte финиш+заполнение 20 кг",de:"BERLINER GLÄTTE 20kg FINISH U.FÜLLSPACHT"},
+  {cat:"Штукатурка и клей",art:"24753641",ru:"Армирующая сетка WDVS 4×4 165 г 50 м²",de:"WDVS-ARMIERGEWEBE 4X4 165gr. 50qm"},
+  {cat:"Штукатурка и клей",art:"13878648",ru:"Клеевой и армирующий раствор WDVS белый 25 кг",de:"WDVS KLEBE-ARMIER-MÖRTEL WEISS 25kg"},
+  {cat:"Штукатурка и клей",art:"31637550",ru:"Клей Mamut Glue 450 г",de:"MAMUT GLUE 450 g"},
+  {cat:"Штукатурка и клей",art:"22341758",ru:"Гибкий плиточный клей GRI-MUSS C2TE 25 кг",de:"FLEXKLEBER GRI-MUSS C2TE 25kg"},
+  {cat:"Штукатурка и клей",art:"13863873",ru:"Стяжечный бетон B03 40 кг",de:"ESTRICHBETON B03 40kg"},
+  {cat:"Штукатурка и клей",art:"13910843",ru:"Грунтовка глубокопроникающая без растворителей 5 л",de:"TIEFENGRUND LÖSEMITTELFREI 5l"},
+  {cat:"Штукатурка и клей",art:"28917449",ru:"Нивелирующая смесь 1–60 мм быстрая 20 кг",de:"BODENAUSGLEICHSMASSE 1-60mm SCHNELL 20kg"},
+  {cat:"Штукатурка и клей",art:"21783302",ru:"Разделительный мат+флис 1000×3,5 мм",de:"ENTKOPPLUNGSMATTE+VLIES 1000X3,5mm"},
+  {cat:"Штукатурка и клей",art:"13899562",ru:"Армирующая сетка 1000×2000×2 мм",de:"ARMIERUNGSGITTER 1000x2000x2mm"},
+  {cat:"Штукатурка и клей",art:"13878734",ru:"Штукатурка декоративная WDVS царапанная 25 кг белая 2 мм",de:"WDVS KRATZPUTZ 25kg WEISS 2mm SILOXAN"},
+  {cat:"Штукатурка и клей",art:"13940916",ru:"Грунт против горения 1:1 10 л",de:"AUFBRENNSPERRE 1:1 10l"},
+  {cat:"Штукатурка и клей",art:"23799244",ru:"Нивоfix клинья выравнивающие 100 шт",de:"NIVOFIX KEILE 100 ST"},
+  {cat:"Штукатурка и клей",art:"13935639",ru:"Деформационная лента Easy-Tape самоклеящаяся 50 мм 45 м",de:"FUGENBAND EASY-TAPE SELBSTKL. 50mm 45m"},
+  {cat:"Штукатурка и клей",art:"31576617",ru:"Шпатлёвка Berliner Glätte 15 кг валиком",de:"BERLINER GLÄTTE 15kg ROLL-SPACHTEL"},
+  {cat:"Штукатурка и клей",art:"26749460",ru:"Разглаживающее средство RF 0,5 л",de:"RF GLÄTTMITTEL 0,5l"},
+  {cat:"Штукатурка и клей",art:"24700300",ru:"Клей для теплоизоляционных плит 750 мл",de:"DÄMMPLATTENKLEBER 750ml"},
+  {cat:"Штукатурка и клей",art:"13940909",ru:"Кварцевый грунт для штукатурки 20 кг",de:"QUARZ-PUTZGRUND 20kg"},
+  {cat:"Штукатурка и клей",art:"29172302",ru:"Быстротвердеющий раствор Ruck-Zuck 25 кг",de:"RUCK-ZUCK-MÖRTEL 25kg"},
+  {cat:"Штукатурка и клей",art:"23042115",ru:"Клей для натурального камня GRI-MUSS CTE 25 кг",de:"NATURSTEINFLEXKLEB. GRI-MUSS CTE 25kg"},
+  {cat:"Штукатурка и клей",art:"33168445",ru:"Быстрая грунтовка 5 кг",de:"SCHNELLGRUNDIERUNG 5 KG"},
+  {cat:"Штукатурка и клей",art:"23803738",ru:"Выравнивающие скобы 3–12 мм шов 1,5 мм 250 шт",de:"250x LASCHEN 3-12mm FUGE 1,5mm"},
+  {cat:"Профили ГКЛ",art:"20487735",ru:"Пристенный профиль UD 28×27×0,6 мм 3000 мм",de:"UD-WANDANSCHLUSSPR. 28X27X0,6mm 3000mm"},
+  {cat:"Профили ГКЛ",art:"20489120",ru:"Потолочный CD-профиль 60×27×0,6 мм 3000 мм",de:"CD-DECKENPROFIL 60X27X0,6mm 3000mm"},
+  {cat:"Профили ГКЛ",art:"20479653",ru:"CW стоечный профиль 50×50×0,6 мм 3000 мм",de:"CW-STANDPROFIL 50X50X0,6mm 3000mm"},
+  {cat:"Профили ГКЛ",art:"13876585",ru:"Потолочный CD-профиль 60×27×0,6 мм 3100 мм",de:"CD-DECKENPROFIL 60X27X0,6mm 3100mm"},
+  {cat:"Профили ГКЛ",art:"20664699",ru:"Потолочный CD-профиль 60×27×0,6 мм 2600 мм",de:"CD-DECKENPROFIL 60X27X0,6mm 2600mm"},
+  {cat:"Профили ГКЛ",art:"20667333",ru:"UA-профиль 100×40×2 мм 2600 мм",de:"UA-PROFIL 100X40X2mm 2600mm"},
+  {cat:"Профили ГКЛ",art:"20489397",ru:"UW рамочный профиль 75×40×0,6 мм 3000 мм",de:"UW-RAHMENPROFIL 75X40X0,6mm 3000mm"},
+  {cat:"Профили ГКЛ",art:"20487744",ru:"UW рамочный профиль 50×40×0,6 мм 3000 мм",de:"UW-RAHMENPROFIL 50X40X0,6mm 3000mm"},
+  {cat:"Профили ГКЛ",art:"21225497",ru:"Угловой профиль для гипсокартона 24×24 мм алюм.",de:"TROCKENBAU-ECKPROFIL 24X24mm ALU 300cm"},
+  {cat:"Профили ГКЛ",art:"20487382",ru:"CW стоечный профиль 75×50×0,6 мм 3000 мм",de:"CW-STANDPROFIL 75X50X0,6mm 3000mm"},
+  {cat:"Профили ГКЛ",art:"13877388",ru:"UA-профиль 75×40×2 мм 2600 мм",de:"UA-PROFIL 75X40X2mm 2600mm"},
+  {cat:"Профили ГКЛ",art:"25590054",ru:"Прямой подвес CD 60/27 125 мм 100 шт",de:"CD-DIREKTABHÄNGER 60/27 125mm 100St."},
+  {cat:"Профили ГКЛ",art:"20479644",ru:"CW стоечный профиль 50×50×0,6 мм 2600 мм",de:"CW-STANDPROFIL 50X50X0,6mm 2600mm"},
+  {cat:"Профили ГКЛ",art:"13877395",ru:"UA-профиль 100×40×2 мм 2600 мм",de:"UA-PROFIL 100X40X2mm 2600mm"},
+  {cat:"Профили ГКЛ",art:"25590045",ru:"Деревянный прямой подвес 50/125 мм 100 шт",de:"HOLZ-DIREKTABHÄNGER 50/125mm 100St."},
+  {cat:"Профили ГКЛ",art:"20657219",ru:"UW рамочный профиль 50×40×0,6 мм 2000 мм",de:"UW-RAHMENPROFIL 50X40X0,6mm 2000mm"},
+  {cat:"Профили ГКЛ",art:"20666437",ru:"UA-профиль 50×40×2 мм 3000 мм",de:"UA-PROFIL 50X40X2mm 3000mm"},
+  {cat:"Плиты и листы",art:"13874350",ru:"Строительная плита 2000×1250×12,5 мм",de:"BAUPLATTE 2000X1250X12,5mm"},
+  {cat:"Плиты и листы",art:"13874329",ru:"Строительная плита влагостойкая 2000×1250×12,5 мм",de:"BAUPLATTE IMPR. 2000X1250x12,5mm"},
+  {cat:"Плиты и листы",art:"13878370",ru:"Строительная плита противопожарная Piano",de:"BAUPL. FEUERS. PIANO 2000X1250X12,5mm"},
+  {cat:"Плиты и листы",art:"13905339",ru:"Звукоизоляционная плита Sonorock 1000×625×40 мм",de:"SONOROCK TRENNWANDPL 1000X625X40mm"},
+  {cat:"Плиты и листы",art:"20821485",ru:"Плита OSB3 монтажная 2050×625×22 мм",de:"OSB3-VERLEGEPLATTE 2050X625X22mm"},
+  {cat:"Плиты и листы",art:"23204793",ru:"Плита OSB3 монтажная 2050×625×25 мм",de:"OSB3-VERLEGEPLATTE 2050X625X25mm"},
+  {cat:"Плиты и листы",art:"20804477",ru:"Брус KVH 100×160×6500 мм сосна NSI",de:"KVH 100X160X6500mm KIEFER NSI"},
+  {cat:"Плиты и листы",art:"13875380",ru:"Поризованный кирпич PPW4/0,55 600×115×199 мм",de:"PORENSTEIN PPW4/0,55 600X115X199mm"},
+  {cat:"Плиты и листы",art:"23802203",ru:"Акустическая плита Sonorock 1000×625×70 мм",de:"SONOROCK AKUSTIK TWP 1000X625X70mm"},
+  {cat:"Плиты и листы",art:"32363317",ru:"Фанера берёзовая Multiplex BB/CP 1250×2500×15 мм",de:"MULTIPLEX BIRKE BB/CP 1250X2500X15MM"},
+  {cat:"Плиты и листы",art:"13905353",ru:"Звукоизоляционная плита Sonorock 1000×625×60 мм",de:"SONOROCK TRENNWANDPL 1000X625X60mm"},
+  {cat:"Плиты и листы",art:"13905346",ru:"Звукоизоляционная плита Sonorock 1000×625×50 мм",de:"SONOROCK TRENNWANDPL 1000X625X50mm"},
+  {cat:"Плиты и листы",art:"13862355",ru:"Строительная полиэтиленовая плёнка 2×25 м 0,2 мм",de:"PE-BAUFOLIE 2X25m 0,2mm TRANSLUZENT"},
+  {cat:"Краски и силикон",art:"22983284",ru:"Краска белая Polarweiss 11 л",de:"POLARWEISS 11 l"},
+  {cat:"Краски и силикон",art:"26700865",ru:"Силикон цвет юра-бежевый 310 мл",de:"SILICON JURABEIGE 310ml"},
+  {cat:"Краски и силикон",art:"22255798",ru:"Краска белая Polarweiss 10 л",de:"POLARWEISS 10 l"},
+  {cat:"Краски и силикон",art:"22768250",ru:"Краска белая Polarweiss 25 л",de:"POLARWEISS 25 l"},
+  {cat:"Краски и силикон",art:"26700388",ru:"Силикон цвет жасмин 310 мл",de:"SILICON JASMIN 310ml"},
+  {cat:"Краски и силикон",art:"29632462",ru:"Санитарный силикон белый 300 мл",de:"SANITAERSILIKON WEISS 300ml"},
+  {cat:"Краски и силикон",art:"24689986",ru:"Монтажная пена базовая 750 мл",de:"PUR-SCHAUM BASIC 750ml"},
+  {cat:"Краски и силикон",art:"20310804",ru:"Силикон белый 310 мл",de:"SILICON WEISS 310ml"},
+  {cat:"Краски и силикон",art:"20317151",ru:"Силикон антрацит 310 мл",de:"SILICON ANTHRAZIT 310ml"},
+  {cat:"Краски и силикон",art:"29636862",ru:"Акрил белый 300 мл",de:"ACRYL WEISS 300ml"},
+  {cat:"Краски и силикон",art:"20311241",ru:"Силикон серый 310 мл",de:"SILICON GRAU 310ml"},
+  {cat:"Краски и силикон",art:"24696913",ru:"Монтажная пена для колодцев FM240 750 мл",de:"BRUNNENSCHAUM FM240 750ml"},
+  {cat:"Краски и силикон",art:"22652201",ru:"Строительный/оконный силикон белый 310 мл",de:"BAU-/FENSTERSILIKON WEISS 310ml"},
+  {cat:"Краски и силикон",art:"24698955",ru:"Монтажная пена для окон 750 мл",de:"FENSTERSCHAUM 750ml"},
+  {cat:"Краски и силикон",art:"20427467",ru:"Силикон цвет багама-бежевый 310 мл",de:"SILICON BAHAMABEIGE 310ml"},
+  {cat:"Краски и силикон",art:"22092667",ru:"Силикон прозрачный 310 мл",de:"SILICON TRANSPARENT 310ml"},
+  {cat:"Плитка",art:"30711530",ru:"Плитка White Classic 30×60×0,8 см глянец",de:"WHITE CLASSIC 30x60x0,8cm GLÄNZEND"},
+  {cat:"Плитка",art:"22501835",ru:"Плитка Jasper Lux Beige 60×60 см",de:"JASPER LUX BEIGE 60x60cm F A4"},
+  {cat:"Плитка",art:"31421027",ru:"Плитка Big Sand 60×60×0,8 см",de:"BIG SAND 60x60x0,8cm F A4 R9A"},
+  {cat:"Плитка",art:"27622768",ru:"Плитка Queens Grafit Matt 59,8×59,8 см",de:"QUEENS GRAFIT MATT 59,8x59,8 F A4 R10B"},
+  {cat:"Плитка",art:"31290847",ru:"Плитка Object White глазурованная 29,8×59,8 см",de:"OBJEKT WEIß GLZ 29,8x59,8x0,8cm"},
+  {cat:"Инструменты",art:"31882800",ru:"Миксер строительный Mixbro M150",de:"HANDRUEHRWERK MIXBRO M150 mit WK 140 HF"},
+  {cat:"Инструменты",art:"26820471",ru:"Пылесос Attix 33-2M PC класс M",de:"ATTIX 33-2M PC (M-STAUBKLASSE)"},
+  {cat:"Инструменты",art:"23511819",ru:"Отбойный молоток PRO-HM 27 MAX",de:"ABBRUCHHAMMER PRO-HM 27 MAX"},
+  {cat:"Инструменты",art:"31760331",ru:"Отрезной диск Multi 10 шт D.125×1,2×22,23",de:"TRENNSCHEIBE MULTI 10KS D.125X1,2X22,23"},
+  {cat:"Инструменты",art:"32201754",ru:"Алмазный диск DIA-TS 125 мм Jolly Premium",de:"DIA-TS 125x22,23mm JOLLY PREMIUM"},
+  {cat:"Инструменты",art:"32106895",ru:"Алмазный диск DIA-TS 125 мм Ceramic Premium",de:"DIA-TS 125x22,23mm CERAMIC PREMIUM"},
+  {cat:"Инструменты",art:"30500668",ru:"Аккумуляторная дрель-шуруповёрт GSB 18V-90 C",de:"AKKU-SCHRAUBER GSB 18V-90 C SOLO L"},
+  {cat:"Инструменты",art:"26901507",ru:"Нож строительный L5-AL",de:"CUTTERMESSER L5-AL"},
+  {cat:"Инструменты",art:"28773389",ru:"Аккумуляторный пылесос GAS 18V-10 L",de:"AKKU-SAUGER GAS 18V-10 L + ZUBEHOER"},
+  {cat:"Инструменты",art:"28923835",ru:"Рулетка карманная BM 300 5 м",de:"TASCHENBANDMASS BM 300 5m"},
+  {cat:"Инструменты",art:"28772365",ru:"Свёрла HSS по металлу 1–10 мм 19 предметов",de:"HSS METALLBOHRER POINT BOX 1-10mm 19-TLG"},
+  {cat:"Инструменты",art:"28686165",ru:"Набор инструментов 221 предмет",de:"WERKZEUGSET 221TLG."},
+  {cat:"Инструменты",art:"23203505",ru:"Перфоратор PRO-BH 1600",de:"PRO-BH 1600 BOHRHAMMER"},
+  {cat:"Инструменты",art:"30840489",ru:"Молоток-гвоздодёр цельностальной лёгкий",de:"GANZSTAHL-LATTHAMMER LEICHT GLATT"},
+  {cat:"Инструменты",art:"31859460",ru:"Алмазный диск DIA-TS 230 мм Ceramic Premium",de:"DIA-TS 230x22,23mm CERAMIC PREMIUM"},
+  {cat:"Расходники",art:"20600824",ru:"Мешки для строймусора 60л 10шт рулон красный",de:"BAUSCHUTTSÄCKE 60L. 10ER ROLLE ROT"},
+  {cat:"Расходники",art:"32177581",ru:"Универсальная грунтовка 10 л KF",de:"UNIVERSAL-TIEFGRUND 10 l KF"},
+  {cat:"Расходники",art:"20602431",ru:"Перчатки рабочие 5 пар стандарт XL",de:"HANDSCHUH 5ER-PACK STANDARD XL=10"},
+  {cat:"Расходники",art:"20600833",ru:"Мешки для строймусора 75л 15шт рулон чёрный",de:"BAUSCHUTTSÄCKE 75L. 15ER ROLLE SCHWARZ"},
+  {cat:"Расходники",art:"30249299",ru:"Малярная лента Perfect+ 50 м × 50 мм",de:"MALERBAND PERFECT+ 50mx50mm"},
+  {cat:"Расходники",art:"32177572",ru:"Универсальная грунтовка 5 л KF",de:"UNIVERSAL-TIEFGRUND 5 l KF"},
+  {cat:"Расходники",art:"20604783",ru:"Перчатки рабочие 5 пар стандарт L",de:"HANDSCHUH 5ER-PACK STANDARD L=9"},
+  {cat:"Расходники",art:"25846094",ru:"Валик для фасада Komfort 25 см крупная структура",de:"FASS.WALZE KOMFORT 25cm STARK STRUKT."},
+  {cat:"Расходники",art:"25846085",ru:"Валик для стен Komfort 25 см структурный грунт",de:"WAND WALZE KOMFORT 25cm STRUKT.UNTERG."},
+  {cat:"Расходники",art:"21779161",ru:"Широкий шпатель 380 мм нержавеющий",de:"BREITSPACHTEL 380mm ROSTFREI ALURÜCKEN"},
+  {cat:"Расходники",art:"22717137",ru:"Универсальная силовая лента 48 мм × 50 м",de:"UNIVERSAL KRAFTBAND 48mm X 50m"},
+  {cat:"Расходники",art:"21779170",ru:"Широкий шпатель 480 мм нержавеющий",de:"BREITSPACHTEL 480mm ROSTFREI ALURÜCKEN"},
+  {cat:"Расходники",art:"30284980",ru:"Укрывная плёнка Easy Cover Perfect+ 33м×1,4м",de:"EASY COVER PERFECT+ L33m X 1,4m"},
+  {cat:"Электро",art:"30706484",ru:"Розетка Gira System 55 RWS с заземлением",de:"GIRA SYST.55 RWS GL SCHUKO-STECKDOSE II"},
+  {cat:"Электро",art:"20411406",ru:"ABB УЗО 63А 4-полюсный 0,03А",de:"ABB FI-SCHUTZSCHALT. 63A 4-POLIG 0,03A"},
+  {cat:"Электро",art:"27585977",ru:"ABB автоматический выключатель C32 3-полюсный",de:"ABB LEITUNGSSCHUTZ-SCHALTER C32 3-POL."},
+  {cat:"Электро",art:"20752150",ru:"Gira Standard 55 рамка 2-местная",de:"GIRA STAND.55 RWS GL ABDECKRAHMEN 2-FACH"},
+  {cat:"Электро",art:"12158163",ru:"ABB автоматический выключатель B16A 10 шт",de:"ABB LS-SCHALTER B16A 10ER PACK."},
+  {cat:"Электро",art:"32673159",ru:"Гофротруба Fränkische Flex FBY M20 100 м",de:"FRÄNKISCHE FLEX FBY-EL-F CO2NTR M20 100m"},
+  {cat:"Электро",art:"23090044",ru:"Кабель NYM-J 3×2,5 мм² барабан 500 м",de:"NYM-J 3X2,5 mm² TROMMEL 500m"},
+  {cat:"Электро",art:"12178909",ru:"ABB автоматический выключатель B16A 3-полюсный",de:"ABB LS-SCHALTER B16A 3POL."},
+  {cat:"Электро",art:"20788979",ru:"Кабель NYM-J 5×6,0 влажные помещения 250 м",de:"FEUCHTRAUMKABEL NYM-J 5X6,0 TR.250m"},
+  {cat:"Электро",art:"20752169",ru:"Gira Standard 55 рамка 1-местная",de:"GIRA STAND.55 RWS GL ABDECKRAHMEN 1-FACH"},
+  {cat:"Электро",art:"20029304",ru:"Кабель NYM-J 3×1,5 серый влажные помещения 100 м",de:"NYM-J 3X1,5 GRAU FEUCHTRAUMLTG. 100m"},
+  {cat:"Электро",art:"22870377",ru:"Кабель NYM-J 5×1,5 мм² кольцо 100 м",de:"NYM-J 5x1,5mm² 100m RING"},
+  {cat:"Электро",art:"23029093",ru:"Wago клемма компактная рычажная 3×4 мм² 50 шт",de:"WAGO COMPACT HEBEL KLEMME 3X4mm² 50ST."},
+  {cat:"Электро",art:"12180856",ru:"Кабель NYY-J 5×2,5 чёрный земляной 50 м",de:"NYY-J 5X2,5 SW ERDKABEL 50m"},
+  {cat:"Электро",art:"30706314",ru:"ABB УЗО/автомат B16A/0,03 1TE",de:"ABB FI/LS SCHUTZSCH. B16A/0,03 1TE"},
+  {cat:"Электро",art:"12185033",ru:"Кабель NYM-J 5×2,5 влажные помещения 50 м",de:"NYM-J 5X2,5 FEUCHTRAUMLTG. 50m"},
+  {cat:"Электро",art:"25313862",ru:"Подрозетник Kaiser H:65мм D:60мм 25 шт",de:"KAISER SCHALTERDOSE H:65mm D:60mm VE25"},
+  {cat:"Электро",art:"13493078",ru:"Панельный радиатор BHK Berlin 1570×600 813 Вт",de:"BHK BERLIN 1570X600 813 WATT WEISS"},
+  {cat:"Электро",art:"23682362",ru:"ABB УЗО/автомат DS201-B16A/0,03",de:"ABB FI/LS-SCHUTZSCH.DS201-B16A/0,03"},
+  {cat:"Электро",art:"12244802",ru:"ABB автоматический выключатель B10A",de:"ABB LS-SCHALTER B10A"},
+  {cat:"Двери и мебель",art:"22284303",ru:"Дверная коробка TZ Typ3 RAL9010 735×1985×205 мм лев.",de:"TZ TYP3 RAL9010 735X1985X205mm L"},
+  {cat:"Двери и мебель",art:"22281234",ru:"Дверная коробка TZ Typ3 RAL9010 735×1985×145 мм пр.",de:"TZ TYP3 RAL9010 735X1985X145mm R"},
+  {cat:"Двери и мебель",art:"14339090",ru:"Дверное полотно белое GL223 735×1985 мм пр.",de:"TB WEISS GL223 735X1985mm R RK(RSP)"},
+  {cat:"Двери и мебель",art:"14339083",ru:"Дверное полотно белое GL223 735×1985 мм лев.",de:"TB WEISS GL223 735X1985mm L RK(RSP)"},
+  {cat:"Двери и мебель",art:"22270861",ru:"Дверная коробка TZ Typ3 RAL9010 735×1985×330 мм лев.",de:"TZ TYP3 RAL9010 735X1985X330mm L"},
+  {cat:"Двери и мебель",art:"22282024",ru:"Дверная коробка TZ Typ3 RAL9010 735×1985×185 мм пр.",de:"TZ TYP3 RAL9010 735X1985X185mm R"},
+  {cat:"Двери и мебель",art:"23659728",ru:"Дверное полотно белое GL222 735×1985 мм лев.",de:"TB WEISS GL222 735X1985mm L RK(RSP)"},
+  {cat:"Двери и мебель",art:"30489998",ru:"Плинтус белый матовый 2600×18×58 мм",de:"SOCKELL.WEISS MATT 2600X18X58mm"},
+  {cat:"Двери и мебель",art:"14339117",ru:"Дверное полотно белое GL223 860×1985 мм пр.",de:"TB WEISS GL223 860X1985mm R RK(RSP)"},
+  {cat:"Двери и мебель",art:"23867910",ru:"Встраиваемая мойка New York 86×50 см стекло чёрная",de:"EINBAUSPUELE NEW YORK 86X50cm GLAS SW"},
+  {cat:"Двери и мебель",art:"27290004",ru:"Встраиваемая мойка Muscade 86×50 см чёрная",de:"EINBAUSPUELE MUSCADE 86X50cm SCHWARZ"},
+  {cat:"Двери и мебель",art:"31354503",ru:"Душевой кронштейн Rebris S AP хром",de:"BRAUSE-EHM REBRIS S AP CHROM"},
+  {cat:"Двери и мебель",art:"31644958",ru:"Умывальник Paris 2.0 60 см белый",de:"WASCHTISCH PARIS 2.0 60cm WEISS"},
+  {cat:"Двери и мебель",art:"22675819",ru:"Монтажный набор для дверной коробки Pro",de:"TUERFUTTER-MONTAGE-SET PRO"},
+  {cat:"Крепёж",art:"20840903",ru:"Саморез для потолочного профиля LN 3,5×9 мм 100 шт",de:"DECKENPROFILSCHRAUBE LN 3,5X9mm 100ST."},
+  {cat:"Крепёж",art:"25368057",ru:"Сверло GIX D 3,5×25 XL 500 шт",de:"GIX D BOHRSPITZE 3,5X25 XL 500ST."},
+  {cat:"Крепёж",art:"10805559",ru:"Саморез быстромонтажный FG 4,2×70 200 шт",de:"SCHNELLBAU FG PHOSPH 4,2X70 200"},
+  {cat:"Крепёж",art:"10110000",ru:"Нейлоновый гвоздевой дюбель 6×60 мм 50 шт",de:"NYLON-NAGELDUEBEL 6X60mm 50 STUECK"},
+  {cat:"Крепёж",art:"25592272",ru:"Red Box Duopower + саморезы 280 предметов",de:"RED BOX DUOPOWER+SCHRAUBEN 280TLG"},
+  {cat:"Крепёж",art:"25376324",ru:"Саморез GIX G гипс по гипсу 5,5×38 L 100 шт",de:"GIX G GIPS AUF GIPS 5,5X38 L 100ST."},
+  {cat:"Крепёж",art:"25157228",ru:"Дюбель Duopower 10×50 S LD",de:"DUOPOWER 10x50 S LD"},
+  {cat:"Крепёж",art:"10013619",ru:"Саморез GIX A мелкий шаг 3,9×25 600 шт",de:"GIX A FEINGEWINDE 3,9X25 600ST"},
+  {cat:"Крепёж",art:"10110165",ru:"Нейлоновый дюбель 6×40",de:"NAGELDUEBEL 6X40"},
+  {cat:"Крепёж",art:"10805614",ru:"Саморез быстромонтажный Teksboh 3,5×45 500 шт",de:"SCHNELLBAU TEKSBOHR 3,5X45 500"},
+];
+
+const catColors = {
+  "Штукатурка и клей":"#185FA5","Профили ГКЛ":"#0F6E56","Плиты и листы":"#854F0B",
+  "Краски и силикон":"#993556","Плитка":"#534AB7","Инструменты":"#993C1D",
+  "Расходники":"#5F5E5A","Электро":"#BA7517","Двери и мебель":"#3B6D11","Крепёж":"#A32D2D"
+};
+const catIcons = {
+  "Штукатурка и клей":"🏛","Профили ГКЛ":"📐","Плиты и листы":"🪵",
+  "Краски и силикон":"🎨","Плитка":"🔲","Инструменты":"🔧",
+  "Расходники":"🧤","Электро":"⚡","Двери и мебель":"🚪","Крепёж":"🔩"
+};
+
+const cats = [...new Set(catalog.map(i => i.cat))];
+let activeCat = null;
+let cart = [];
+
+function buildCatBtns() {
+  const c = document.getElementById('catBtns');
+  cats.forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn';
+    b.innerHTML = (catIcons[cat]||'') + ' ' + cat;
+    b.dataset.cat = cat;
+    b.onclick = () => toggleCat(cat);
+    c.appendChild(b);
+  });
+}
+
+function toggleCat(cat) {
+  const all = document.querySelectorAll('.cat-btn');
+  if (activeCat === cat) {
+    activeCat = null;
+    all.forEach(b => { b.classList.remove('active'); b.style.background=''; b.style.color=''; });
+  } else {
+    activeCat = cat;
+    all.forEach(b => {
+      b.classList.remove('active');
+      b.style.background = '';
+      b.style.color = '';
+    });
+    const active = document.querySelector(`.cat-btn[data-cat="${cat}"]`);
+    if (active) {
+      active.classList.add('active');
+      active.style.background = catColors[cat] || '#185FA5';
+      active.style.color = '#fff';
+    }
+  }
+  doSearch(document.getElementById('searchInput').value);
+}
+
+function doSearch(q) {
+  const query = q.trim().toLowerCase();
+  let res = catalog;
+  if (activeCat) res = res.filter(i => i.cat === activeCat);
+  if (query) res = res.filter(i =>
+    i.ru.toLowerCase().includes(query) ||
+    i.de.toLowerCase().includes(query) ||
+    i.art.includes(query)
+  );
+  renderSearch(res, query);
+}
+
+function renderSearch(items, query) {
+  const c = document.getElementById('searchResults');
+  c.innerHTML = '';
+  if (!query && !activeCat) {
+    c.innerHTML = '<div class="empty-msg">Начните вводить название или выберите категорию выше</div>';
+    return;
+  }
+  if (!items.length) {
+    c.innerHTML = '<div class="no-results">Ничего не найдено. Добавьте вручную ниже.</div>';
+    return;
+  }
+  items.slice(0, 40).forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'result-row';
+    row.innerHTML = `
+      <div class="art-code">${item.art}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="name-ru">${item.ru}</div>
+        <div class="name-de">${item.de}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <input type="number" min="1" value="1" id="qty_${item.art}" style="width:54px;font-size:13px;padding:5px 6px;" onchange="this.value=Math.max(1,parseInt(this.value)||1)">
+        <button class="btn-add" onclick="addToCart('${item.art}')">+ В заказ</button>
+      </div>`;
+    c.appendChild(row);
+  });
+  if (items.length > 40) {
+    const n = document.createElement('div');
+    n.className = 'more-hint';
+    n.textContent = `Показано 40 из ${items.length}. Уточните запрос.`;
+    c.appendChild(n);
+  }
+}
+
+function addToCart(art) {
+  const item = catalog.find(i => i.art === art);
+  if (!item) return;
+  const qtyEl = document.getElementById('qty_' + art);
+  const qty = Math.max(1, parseInt(qtyEl ? qtyEl.value : 1) || 1);
+  const existing = cart.find(i => i.art === art && !i.manual);
+  if (existing) { existing.qty += qty; }
+  else { cart.push({art: item.art, ru: item.ru, de: item.de, qty, manual: false}); }
+  renderCart();
+  qtyEl && (qtyEl.value = 1);
+}
+
+function addManual() {
+  const name = document.getElementById('manualName').value.trim();
+  const qty = Math.max(1, parseInt(document.getElementById('manualQty').value) || 1);
+  if (!name) { alert('Введите название товара'); return; }
+  cart.push({art:'—', ru: name, de: name, qty, manual: true});
+  document.getElementById('manualName').value = '';
+  document.getElementById('manualQty').value = '1';
+  renderCart();
+}
+
+function removeFromCart(idx) { cart.splice(idx, 1); renderCart(); }
+
+function changeQty(idx, val) { cart[idx].qty = Math.max(1, parseInt(val) || 1); renderCart(); }
+
+function renderCart() {
+  const c = document.getElementById('cartItems');
+  const countEl = document.getElementById('cartCount');
+  countEl.textContent = cart.length + ' позиций';
+  if (!cart.length) {
+    c.innerHTML = '<div class="empty-msg">Корзина пуста — найдите товар и нажмите «В заказ»</div>';
+    return;
+  }
+  c.innerHTML = '';
+  cart.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'cart-row';
+    const manualTag = item.manual ? '<span class="manual-tag">вручную</span>' : '';
+    row.innerHTML = `
+      <div class="art-code">${item.art}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="name-ru">${item.ru}${manualTag}</div>
+        <div class="name-de">${item.de}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <input type="number" min="1" value="${item.qty}" style="width:54px;font-size:13px;padding:5px 6px;" onchange="changeQty(${idx},this.value)">
+        <button class="btn-remove" onclick="removeFromCart(${idx})" title="Удалить">✕</button>
+      </div>`;
+    c.appendChild(row);
+  });
+}
+
+function copyOrder() {
+  const worker = document.getElementById('worker').value || '—';
+  const addr = document.getElementById('address').value || '—';
+  const date = new Date().toLocaleDateString('ru-RU');
+  if (!cart.length) { alert('Корзина пуста!'); return; }
+  let txt = `BESTELLUNG / ЗАЯВКА НА МАТЕРИАЛЫ\n`;
+  txt += `Datum / Дата: ${date}\n`;
+  txt += `Mitarbeiter / Сотрудник: ${worker}\n`;
+  txt += `Baustelle / Объект: ${addr}\n`;
+  txt += `${'─'.repeat(44)}\n`;
+  cart.forEach((item, i) => {
+    txt += `${i+1}. Art. ${item.art}\n`;
+    txt += `   ${item.de}\n`;
+    txt += `   ${item.ru}\n`;
+    txt += `   Menge / Кол-во: ${item.qty}\n\n`;
+  });
+  txt += `${'─'.repeat(44)}\n`;
+  txt += `Gesamt / Итого: ${cart.length} Positionen`;
+  navigator.clipboard.writeText(txt).then(() => {
+    const msg = document.getElementById('copyMsg');
+    msg.style.display = 'block';
+    setTimeout(() => msg.style.display = 'none', 5000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const msg = document.getElementById('copyMsg');
+    msg.style.display = 'block';
+    setTimeout(() => msg.style.display = 'none', 5000);
+  });
+}
+
+function clearCart() {
+  if (cart.length && confirm('Очистить корзину?')) { cart = []; renderCart(); }
+}
+
+buildCatBtns();
+doSearch('');
+</script>
+</body>
+</html>
