@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заявка на матеріали — D&A</title>
+<script src="data.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f4f0;color:#1a1a1a;font-size:15px;}
+.container{max-width:720px;margin:0 auto;padding:16px;}
+.sect{background:#fff;border:1px solid #e0ddd5;border-radius:12px;padding:16px;margin-bottom:14px;}
+.sect-title{font-size:13px;font-weight:500;color:#888;margin-bottom:10px;}
+h1{font-size:20px;font-weight:500;margin-bottom:4px;}
+
+select,input[type=text],input[type=number]{
+  width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;
+  font-size:14px;font-family:inherit;background:#fff;color:#1a1a1a;outline:none;
+}
+select:focus,input:focus{border-color:#378ADD;}
+input[type=number]{width:64px;}
+button{
+  font-family:inherit;font-size:13px;padding:7px 14px;
+  border:1px solid #ddd;border-radius:8px;background:#fff;
+  color:#1a1a1a;cursor:pointer;
+}
+button:hover{background:#f4f4f0;}
+button:active{transform:scale(0.98);}
+
+.cat-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.cat-btn{
+  font-size:12px;padding:5px 12px;border-radius:20px;cursor:pointer;
+  border:1px solid #e0ddd5;background:#f4f4f0;color:#555;font-weight:500;
+}
+.cat-btn.active{color:#fff;border-color:transparent;}
+
+.result-row{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border:1px solid #eee;border-radius:8px;margin-bottom:5px;background:#fff;
+}
+.result-row:hover{border-color:#ddd;background:#fafaf8;}
+.art-code{font-size:11px;font-weight:500;color:#888;font-family:monospace;min-width:72px;}
+.name-uk{font-size:13px;color:#1a1a1a;}
+.name-de{font-size:11px;color:#999;font-family:monospace;margin-top:1px;}
+
+.cart-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  border:1px solid #eee;border-radius:8px;margin-bottom:5px;
+}
+.btn-remove{background:none;border:none;color:#bbb;font-size:18px;cursor:pointer;padding:0 2px;}
+.btn-remove:hover{color:#e24b4a;}
+.manual-tag{font-size:10px;padding:1px 6px;border-radius:10px;background:#f1efe8;color:#888;margin-left:4px;}
+.btn-add{background:#185FA5;color:#fff;border-color:#185FA5;font-size:12px;padding:5px 10px;white-space:nowrap;}
+.btn-add:hover{background:#0c447c;}
+.btn-copy{background:#1D9E75;color:#fff;border-color:#1D9E75;font-size:14px;padding:9px 20px;}
+.btn-copy:hover{background:#0F6E56;}
+.btn-clear{color:#e24b4a;font-size:14px;padding:9px 16px;}
+.count-badge{font-size:12px;background:#E6F1FB;color:#185FA5;padding:2px 9px;border-radius:10px;margin-left:6px;}
+.success-msg{font-size:12px;color:#1D9E75;margin-top:8px;display:none;}
+.empty-msg{font-size:13px;color:#aaa;text-align:center;padding:20px 0;}
+.no-results{font-size:13px;color:#aaa;padding:10px 0;}
+.more-hint{font-size:12px;color:#aaa;padding:6px 0;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:500px){.grid2{grid-template-columns:1fr;}}
+.manual-grid{display:grid;grid-template-columns:1fr 70px auto;gap:8px;align-items:end;}
+@media(max-width:480px){.manual-grid{grid-template-columns:1fr;}.manual-grid input[type=number]{width:100%;}}
+.search-wrap{position:relative;margin-bottom:10px;}
+.search-wrap input{padding-left:36px;}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#aaa;pointer-events:none;}
+.header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.date-lbl{font-size:12px;color:#aaa;}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="sect">
+    <div class="header-bar">
+      <div>
+        <div style="font-size:22px;font-weight:500;">🏗 Заявка на матеріали</div>
+        <div class="date-lbl">Materialbestellung · D&amp;A Holding GmbH</div>
+      </div>
+      <div class="date-lbl" id="dateLabel"></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="sect-title">👤 Співробітник / Mitarbeiter</div>
+        <select id="worker"><option value="">— обрати —</option></select>
+      </div>
+      <div>
+        <div class="sect-title">📍 Об'єкт / Baustelle</div>
+        <select id="address"><option value="">— обрати —</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-title">🔍 Пошук по каталогу</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Введіть назву українською, німецькою або артикул..." oninput="doSearch(this.value)">
+    </div>
+    <div class="cat-grid" id="catBtns"></div>
+    <div id="searchResults"><div class="empty-msg">Почніть вводити назву або оберіть категорію</div></div>
+  </div>
+
+  <div class="sect">
+    <div class="sect-title">✏️ Додати вручну (якщо немає в каталозі)</div>
+    <div class="manual-grid">
+      <input type="text" id="manualName" placeholder="Назва товару / Bezeichnung">
+      <input type="number" id="manualQty" placeholder="Кіл." min="1" value="1">
+      <button class="btn-add" onclick="addManual()">+ Додати</button>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div style="display:flex;align-items:center;margin-bottom:12px;">
+      <span style="font-size:16px;font-weight:500;">🛒 Кошик замовлення</span>
+      <span class="count-badge" id="cartCount">0 позицій</span>
+    </div>
+    <div id="cartItems"><div class="empty-msg">Кошик порожній — знайдіть товар і натисніть «До замовлення»</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn-copy" onclick="copyOrder()">📋 Скопіювати замовлення</button>
+      <button class="btn-clear" onclick="clearCart()">🗑 Очистити</button>
+    </div>
+    <div class="success-msg" id="copyMsg">✅ Скопійовано! Вставте у WhatsApp або email постачальнику.</div>
+  </div>
+
+</div>
+<script>
+document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+const catColors = {
+  "Штукатурка та клей":"#185FA5","Профілі ГКЛ":"#0F6E56","Плити та листи":"#854F0B",
+  "Фарби та силікон":"#993556","Плитка":"#534AB7","Інструменти":"#993C1D",
+  "Витратники":"#5F5E5A","Електро":"#BA7517","Двері та меблі":"#3B6D11","Кріплення":"#A32D2D"
+};
+const catIcons = {
+  "Штукатурка та клей":"🏛","Профілі ГКЛ":"📐","Плити та листи":"🪵",
+  "Фарби та силікон":"🎨","Плитка":"🔲","Інструменти":"🔧",
+  "Витратники":"🧤","Електро":"⚡","Двері та меблі":"🚪","Кріплення":"🔩"
+};
+
+const cats = [...new Set(CATALOG.map(i => i.cat))];
+let activeCat = null;
+let cart = [];
+
+// Заполняем списки из data.js
+WORKERS.forEach(w => {
+  const opt = document.createElement('option');
+  opt.textContent = w;
+  document.getElementById('worker').appendChild(opt);
+});
+SITES.forEach(s => {
+  const opt = document.createElement('option');
+  opt.textContent = s;
+  document.getElementById('address').appendChild(opt);
+});
+
+function buildCatBtns() {
+  const c = document.getElementById('catBtns');
+  cats.forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn';
+    b.innerHTML = (catIcons[cat]||'') + ' ' + cat;
+    b.dataset.cat = cat;
+    b.onclick = () => toggleCat(cat);
+    c.appendChild(b);
+  });
+}
+
+function toggleCat(cat) {
+  const all = document.querySelectorAll('.cat-btn');
+  if (activeCat === cat) {
+    activeCat = null;
+    all.forEach(b => { b.classList.remove('active'); b.style.background=''; b.style.color=''; });
+  } else {
+    activeCat = cat;
+    all.forEach(b => { b.classList.remove('active'); b.style.background=''; b.style.color=''; });
+    const active = document.querySelector(`.cat-btn[data-cat="${cat}"]`);
+    if (active) { active.classList.add('active'); active.style.background=catColors[cat]||'#185FA5'; active.style.color='#fff'; }
+  }
+  doSearch(document.getElementById('searchInput').value);
+}
+
+function doSearch(q) {
+  const query = q.trim().toLowerCase();
+  let res = CATALOG;
+  if (activeCat) res = res.filter(i => i.cat === activeCat);
+  if (query) res = res.filter(i =>
+    i.uk.toLowerCase().includes(query) ||
+    i.de.toLowerCase().includes(query) ||
+    i.art.includes(query)
+  );
+  renderSearch(res, query);
+}
+
+function renderSearch(items, query) {
+  const c = document.getElementById('searchResults');
+  c.innerHTML = '';
+  if (!query && !activeCat) { c.innerHTML='<div class="empty-msg">Почніть вводити назву або оберіть категорію вище</div>'; return; }
+  if (!items.length) { c.innerHTML='<div class="no-results">Нічого не знайдено. Додайте вручну нижче.</div>'; return; }
+  items.slice(0,40).forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'result-row';
+    row.innerHTML = `
+      <div class="art-code">${item.art}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="name-uk">${item.uk}</div>
+        <div class="name-de">${item.de}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <input type="number" min="1" value="1" id="qty_${item.art}" style="width:54px;font-size:13px;padding:5px 6px;" onchange="this.value=Math.max(1,parseInt(this.value)||1)">
+        <button class="btn-add" onclick="addToCart('${item.art}')">+ До замовлення</button>
+      </div>`;
+    c.appendChild(row);
+  });
+  if (items.length > 40) {
+    const n = document.createElement('div');
+    n.className = 'more-hint';
+    n.textContent = `Показано 40 з ${items.length}. Уточніть запит.`;
+    c.appendChild(n);
+  }
+}
+
+function addToCart(art) {
+  const item = CATALOG.find(i => i.art === art);
+  if (!item) return;
+  const qtyEl = document.getElementById('qty_' + art);
+  const qty = Math.max(1, parseInt(qtyEl ? qtyEl.value : 1) || 1);
+  const existing = cart.find(i => i.art === art && !i.manual);
+  if (existing) { existing.qty += qty; }
+  else { cart.push({art: item.art, uk: item.uk, de: item.de, qty, manual: false}); }
+  renderCart();
+  if (qtyEl) qtyEl.value = 1;
+}
+
+function addManual() {
+  const name = document.getElementById('manualName').value.trim();
+  const qty = Math.max(1, parseInt(document.getElementById('manualQty').value) || 1);
+  if (!name) { alert('Введіть назву товару'); return; }
+  cart.push({art:'—', uk: name, de: name, qty, manual: true});
+  document.getElementById('manualName').value = '';
+  document.getElementById('manualQty').value = '1';
+  renderCart();
+}
+
+function removeFromCart(idx) { cart.splice(idx, 1); renderCart(); }
+function changeQty(idx, val) { cart[idx].qty = Math.max(1, parseInt(val) || 1); renderCart(); }
+
+function renderCart() {
+  const c = document.getElementById('cartItems');
+  document.getElementById('cartCount').textContent = cart.length + ' позицій';
+  if (!cart.length) { c.innerHTML='<div class="empty-msg">Кошик порожній — знайдіть товар і натисніть «До замовлення»</div>'; return; }
+  c.innerHTML = '';
+  cart.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'cart-row';
+    const tag = item.manual ? '<span class="manual-tag">вручну</span>' : '';
+    row.innerHTML = `
+      <div class="art-code">${item.art}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="name-uk">${item.uk}${tag}</div>
+        <div class="name-de">${item.de}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <input type="number" min="1" value="${item.qty}" style="width:54px;font-size:13px;padding:5px 6px;" onchange="changeQty(${idx},this.value)">
+        <button class="btn-remove" onclick="removeFromCart(${idx})" title="Видалити">✕</button>
+      </div>`;
+    c.appendChild(row);
+  });
+}
+
+function copyOrder() {
+  const worker = document.getElementById('worker').value || '—';
+  const addr = document.getElementById('address').value || '—';
+  const date = new Date().toLocaleDateString('uk-UA');
+  if (!cart.length) { alert('Кошик порожній!'); return; }
+  let txt = `BESTELLUNG / ЗАМОВЛЕННЯ МАТЕРІАЛІВ\n`;
+  txt += `Datum / Дата: ${date}\n`;
+  txt += `Mitarbeiter / Співробітник: ${worker}\n`;
+  txt += `Baustelle / Об'єкт: ${addr}\n`;
+  txt += `${'─'.repeat(44)}\n`;
+  cart.forEach((item, i) => {
+    txt += `${i+1}. Art. ${item.art}\n`;
+    txt += `   ${item.de}\n`;
+    txt += `   ${item.uk}\n`;
+    txt += `   Menge / Кількість: ${item.qty}\n\n`;
+  });
+  txt += `${'─'.repeat(44)}\n`;
+  txt += `Gesamt / Всього: ${cart.length} позицій`;
+  navigator.clipboard.writeText(txt).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }).finally ? navigator.clipboard.writeText(txt).then(showCopied).catch(showCopied) : showCopied();
+}
+
+function showCopied() {
+  const msg = document.getElementById('copyMsg');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display = 'none', 5000);
+}
+
+function clearCart() {
+  if (cart.length && confirm('Очистити кошик?')) { cart = []; renderCart(); }
+}
+
+buildCatBtns();
+doSearch('');
+</script>
+</body>
+</html>
